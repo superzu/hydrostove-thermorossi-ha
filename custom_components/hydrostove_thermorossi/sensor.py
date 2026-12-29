@@ -22,6 +22,7 @@ from .const import (
     REG_STATE,
     REG_TARGET,
     REG_WATER,
+    TARGET_MIN,
 )
 from .entity import StoveEntity
 
@@ -109,7 +110,11 @@ class TemperatureSensor(StoveEntity, SensorEntity):
 
     @property
     def native_value(self) -> int | None:
-        return self.reg(self._register)
+        value = self.reg(self._register)
+        # Sotto 65 il target non è valido (es. 0 per qualche secondo dopo un blackout): N/D.
+        if self._register == REG_TARGET and value is not None and value < TARGET_MIN:
+            return None
+        return value
 
 
 class PhaseCodeSensor(StoveEntity, SensorEntity):

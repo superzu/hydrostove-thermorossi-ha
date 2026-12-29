@@ -31,7 +31,11 @@ class TargetNumber(StoveEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
-        return self.reg(REG_TARGET)
+        value = self.reg(REG_TARGET)
+        # Sotto 65 il target non è valido (es. 0 per qualche secondo dopo un blackout): N/D.
+        if value is None or value < TARGET_MIN:
+            return None
+        return value
 
     async def async_set_native_value(self, value: float) -> None:
         # Limite ribadito anche qui: mai valori fuori range verso la scheda.
